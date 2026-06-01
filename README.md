@@ -430,6 +430,92 @@ This project is released under the MIT License. You are free to use, modify, and
 
 ---
 
+## Glossary
+
+Plain-English definitions for every significant term used in this README and codebase.
+
+### Kernel and Math
+
+| # | Term | Definition |
+|---|---|---|
+| <sub>1</sub> | <sub>RBF Kernel</sub> | <sub>Radial Basis Function kernel - a similarity function that gives values close to 1 for nearby points and close to 0 for distant points.</sub> |
+| <sub>2</sub> | <sub>Gaussian Kernel</sub> | <sub>Another name for the RBF kernel, named after the bell-shaped Gaussian curve it produces.</sub> |
+| <sub>3</sub> | <sub>Kernel Value</sub> | <sub>The similarity score between two samples, between 0 (very different) and 1 (identical) for RBF.</sub> |
+| <sub>4</sub> | <sub>Squared Euclidean Distance</sub> | <sub>Straight-line distance between two points in space, computed as the sum of squared coordinate differences.</sub> |
+| <sub>5</sub> | <sub>Gamma (γ)</sub> | <sub>Bandwidth parameter controlling how quickly similarity drops off with distance. Large gamma - narrow influence; small gamma - wide influence.</sub> |
+| <sub>6</sub> | <sub>Bandwidth</sub> | <sub>How broadly a kernel spreads influence over the input space. Controlled by gamma.</sub> |
+| <sub>7</sub> | <sub>Locality</sub> | <sub>Property where only nearby points strongly influence each other; distant points have near-zero effect.</sub> |
+| <sub>8</sub> | <sub>Hilbert Space</sub> | <sub>Abstract infinite-dimensional vector space that kernels implicitly map data into, enabling linear separation of nonlinear patterns.</sub> |
+| <sub>9</sub> | <sub>Kernel Matrix K</sub> | <sub>An n x m matrix where entry [i, j] holds the similarity score between sample i and sample j.</sub> |
+| <sub>10</sub> | <sub>Vectorized Computation</sub> | <sub>Performing operations on entire tensors at once using matrix math instead of slow Python loops.</sub> |
+| <sub>11</sub> | <sub>Broadcasting</sub> | <sub>PyTorch/NumPy feature that automatically expands tensor shapes to allow elementwise operations between differently-shaped arrays.</sub> |
+| <sub>12</sub> | <sub>clamp(min=0)</sub> | <sub>Safety step that forces tiny negative distance values (caused by floating-point rounding) to zero before applying exp.</sub> |
+
+### Model Architecture
+
+| # | Term | Definition |
+|---|---|---|
+| <sub>1</sub> | <sub>Nystroem Approximation</sub> | <sub>Method to approximate a full kernel mapping by projecting inputs against a small, randomly sampled subset of training points called anchor points.</sub> |
+| <sub>2</sub> | <sub>Anchor Points</sub> | <sub>A fixed set of training samples selected at random that serve as reference vectors for the RBF feature mapping.</sub> |
+| <sub>3</sub> | <sub>RBFFeatureMapper</sub> | <sub>The component that takes raw input vectors and produces a kernel-based feature representation by comparing each input against the anchor points.</sub> |
+| <sub>4</sub> | <sub>Feature Matrix Z</sub> | <sub>The output of the mapper, shaped n_samples x n_components, where each row is the RBF similarity profile of one sample against all anchors.</sub> |
+| <sub>5</sub> | <sub>Linear Head</sub> | <sub>A single nn.Linear layer trained on top of the mapped features. Because the mapping is nonlinear, a linear head is all that is needed.</sub> |
+| <sub>6</sub> | <sub>nn.Module</sub> | <sub>Base class in PyTorch for all neural network components. Enables parameter tracking, GPU dispatch, and composability.</sub> |
+| <sub>7</sub> | <sub>Logits</sub> | <sub>Raw, unnormalized scores output by a classifier before applying softmax. Higher logit means stronger class prediction.</sub> |
+| <sub>8</sub> | <sub>Softmax</sub> | <sub>Converts raw logits into a probability distribution that sums to 1 across classes.</sub> |
+| <sub>9</sub> | <sub>Fully Differentiable</sub> | <sub>Every operation supports gradient computation, so the whole pipeline can be trained end-to-end via backpropagation.</sub> |
+| <sub>10</sub> | <sub>Frozen Anchors</sub> | <sub>The anchor points are fixed after fitting and are not updated during training - gradients do not flow through them.</sub> |
+
+### Training
+
+| # | Term | Definition |
+|---|---|---|
+| <sub>1</sub> | <sub>Backpropagation</sub> | <sub>Algorithm that computes gradients of the loss with respect to each trainable weight, enabling the optimizer to update them.</sub> |
+| <sub>2</sub> | <sub>Adam Optimizer</sub> | <sub>Adaptive gradient optimizer that maintains per-parameter learning rates and handles varying gradient magnitudes well.</sub> |
+| <sub>3</sub> | <sub>CosineAnnealingLR</sub> | <sub>Learning rate schedule that smoothly reduces the learning rate from its initial value to near zero, following a cosine curve over all epochs.</sub> |
+| <sub>4</sub> | <sub>CrossEntropyLoss</sub> | <sub>Standard classification loss that penalizes the model when it assigns low probability to the correct class.</sub> |
+| <sub>5</sub> | <sub>MSELoss</sub> | <sub>Mean Squared Error loss for regression - averages the squared differences between predictions and true values.</sub> |
+| <sub>6</sub> | <sub>Epoch</sub> | <sub>One full pass through the entire training dataset.</sub> |
+| <sub>7</sub> | <sub>Weight Decay</sub> | <sub>L2 regularization term added to the loss that discourages large weights, helping prevent overfitting.</sub> |
+| <sub>8</sub> | <sub>Seed</sub> | <sub>Integer used to fix all random operations (sampling, shuffling) so results are reproducible across runs.</sub> |
+| <sub>9</sub> | <sub>Learning Rate (lr)</sub> | <sub>Step size controlling how much weights are adjusted per optimizer update.</sub> |
+| <sub>10</sub> | <sub>Overfitting</sub> | <sub>When a model learns training data too specifically, including its noise, and performs worse on unseen data.</sub> |
+
+### Data and Evaluation
+
+| # | Term | Definition |
+|---|---|---|
+| <sub>1</sub> | <sub>StandardScaler</sub> | <sub>Preprocessing step that rescales each feature to have zero mean and unit variance, preventing large-magnitude features from dominating.</sub> |
+| <sub>2</sub> | <sub>Train/Test Split</sub> | <sub>Division of data into a training subset (used to fit the model) and a test subset (used only for final evaluation).</sub> |
+| <sub>3</sub> | <sub>Data Leakage</sub> | <sub>Accidentally using test-set information during training, causing the model to appear more accurate than it really is.</sub> |
+| <sub>4</sub> | <sub>Decision Boundary</sub> | <sub>The curve or surface where the classifier transitions from predicting one class to another.</sub> |
+| <sub>5</sub> | <sub>Meshgrid</sub> | <sub>Dense 2D grid of points created with NumPy/PyTorch to evaluate the model at every location for visualizing decision boundaries.</sub> |
+| <sub>6</sub> | <sub>RMSE</sub> | <sub>Root Mean Squared Error - the square root of average squared prediction error, expressed in the same units as the target variable.</sub> |
+| <sub>7</sub> | <sub>Accuracy</sub> | <sub>Fraction of test samples that the classifier predicted correctly.</sub> |
+| <sub>8</sub> | <sub>Precision</sub> | <sub>Of all samples the model predicted as positive, what fraction were actually positive.</sub> |
+| <sub>9</sub> | <sub>Recall</sub> | <sub>Of all true positive samples, what fraction the model successfully identified.</sub> |
+| <sub>10</sub> | <sub>F1 Score</sub> | <sub>Harmonic mean of precision and recall - useful when classes are imbalanced.</sub> |
+| <sub>11</sub> | <sub>Classification Report</sub> | <sub>scikit-learn summary showing precision, recall, and F1 for every class plus a weighted average.</sub> |
+| <sub>12</sub> | <sub>Two Moons Dataset</sub> | <sub>Synthetic dataset of two interleaving half-circle clusters; no linear boundary can separate them.</sub> |
+| <sub>13</sub> | <sub>Concentric Circles Dataset</sub> | <sub>Synthetic dataset of a small inner circle surrounded by a larger ring; requires a curved boundary to separate.</sub> |
+| <sub>14</sub> | <sub>Noisy Sinusoid Dataset</sub> | <sub>Synthetic regression target: a sine wave with Gaussian noise added, testing the model's ability to recover a smooth periodic signal.</sub> |
+
+### Infrastructure
+
+| # | Term | Definition |
+|---|---|---|
+| <sub>1</sub> | <sub>CUDA</sub> | <sub>NVIDIA's GPU computing platform used by PyTorch to accelerate tensor operations on compatible graphics cards.</sub> |
+| <sub>2</sub> | <sub>Device</sub> | <sub>Where computation runs - either `cpu` or `cuda`. PyTorch tensors and models must be on the same device.</sub> |
+| <sub>3</sub> | <sub>Device Mismatch Error</sub> | <sub>RuntimeError thrown when two tensors involved in an operation are on different devices (e.g. one on CPU, one on GPU).</sub> |
+| <sub>4</sub> | <sub>torch.compile</sub> | <sub>PyTorch 2.0 feature that JIT-compiles a model for faster execution by optimizing the computation graph ahead of time.</sub> |
+| <sub>5</sub> | <sub>BLAS</sub> | <sub>Basic Linear Algebra Subprograms - low-level routines for dense matrix operations that both CPU and GPU libraries use under the hood.</sub> |
+| <sub>6</sub> | <sub>argparse</sub> | <sub>Python standard library module used in main.py to parse command-line flags like `--task` and `--output-dir`.</sub> |
+| <sub>7</sub> | <sub>CI (Continuous Integration)</sub> | <sub>Automated pipeline (GitHub Actions) that runs install and validation steps on every push or pull request to catch regressions early.</sub> |
+| <sub>8</sub> | <sub>Dependabot</sub> | <sub>GitHub service that automatically opens pull requests to update outdated pip and GitHub Actions dependencies.</sub> |
+| <sub>9</sub> | <sub>compileall</sub> | <sub>Python tool that checks all source files for syntax errors without executing them - used in CI for a fast sanity check.</sub> |
+
+---
+
 <div align="center">
 
 Built with PyTorch &nbsp;·&nbsp; Visualised with Matplotlib &nbsp;·&nbsp; Benchmarked with scikit-learn
